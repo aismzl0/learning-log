@@ -25,6 +25,11 @@ def save_contacts(contacts):
 def add_contact(contacts):
     # Ask for the name and remove accidental spaces at the edges
     name = input("Name:").strip()
+    # Reject an empty name so we never store a blank key
+    if name == "":
+        print("Name cannot be empty.")
+        # Leave the function early; nothing gets saved
+        return 
     # Ask for the phone number the same way
     phone = input("Phone: ").strip()
     # Store it: the name is the key, the phone is the value
@@ -44,18 +49,50 @@ def list_contacts(contacts):
         print(f"{name}: {phone}")
 
 
+def search_contact(contacts):
+    # Ask which name to look up and trim accidentalspaces
+    name = input("Search name: ").strip()
+    # An empty search makes no sense, so stop here
+    if name == "":
+        print("Name cannot be empty.")
+        return
+    # get() return None instead of crashing when the name is missing
+    phone = contacts.get(name)
+    if phone is None:
+        print(f"{name} not found.")
+    else:
+        print(f"{name}: {phone}")
+
+
+def delete_contact(contacts):
+    # Ask which contact to remove
+    name = input("Delete name: ").strip()
+    # Check first: deleting a missing key would raisse KeyError
+    if name not in contacts:
+        print(f"{name} not found.")
+        return
+    # Remove the key and its value from the dictionary
+    del contacts[name]
+    # Save right away so the deletion survives a restart
+    save_contacts(contacts)
+    print(f"Deleted{name}")
+
+
 if __name__ =="__main__":
     # Load existing data once when the program starts
     contacts = load_counts()
     # Keep showing the menu until the user chooses to quit
     while True:
-        choice = input("\n1) Add  2) List  3) Quit:").strip()
+        choice = input("\n1) Add  2) List  3) Search  4) Delete  5) Quit: ").strip()
         if choice == "1":
             add_contact(contacts)
         elif choice == "2":
             list_contacts(contacts)
         elif choice == "3":
+            search_contact(contacts)
+        elif choice == "4":
+            delete_contact(contacts)
+        elif choice == "5":
             break
         else:
-            print("Please enter 1, 2 or 3.")
-
+            print("Please enter 1 to 5.")
