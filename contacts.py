@@ -49,38 +49,50 @@ def list_contacts(contacts):
         print(f"{name}: {phone}")
 
 
+def find_key(contacts, name):
+    # Lowercase the taarget once instead of on every loop pass
+    target = name.lower()
+    # Check each stored name (the dictionary's key)
+    for stored_name in contacts:
+        # Computer in lowercase so "alice" maatches "Alice"
+        if stored_name.lower() == target:
+            # Return the name exactly as it is stored, e.g. "Alice"
+            return stored_name
+    # The loop finished with no match, so report "nothing found"
+    return None
+
+
 def search_contact(contacts):
     # Ask which name to look up and trim accidentalspaces
-    name = input("Search name: ").strip().lower()
+    name = input("Search name: ").strip()
     # An empty search makes no sense, so stop here
     if name == "":
         print("Name cannot be empty.")
         return
-    # Remember whether we have found a match yet
-    found = False
-    # Loop over the stored names (the dictionary's keys)
-    for stored_name in contacts:
-        if name == stored_name.lower():
-            # The key exists for sure, so read its value directly
-            print(f"{stored_name}: {contacts[stored_name]}")
-            found = True
-            break
-    if not found :
+    # Let the helper do the case-insensitive lookup
+    key = find_key(contacts, name)
+    # None means the helper found no match
+    if key is None:
         print(f"{name} not found")
+    else:
+        # Show the stored spelling and its phone number
+        print(f"{key}: {contacts[key]}")
 
 
 def delete_contact(contacts):
     # Ask which contact to remove
     name = input("Delete name: ").strip()
-    # Check first: deleting a missing key would raisse KeyError
-    if name not in contacts:
+    # Reuse the same lookup rule as search
+    key = find_key(contacts, name)
+    # No match: tell the user and leave without touching the data
+    if key is None:
         print(f"{name} not found.")
         return
-    # Remove the key and its value from the dictionary
-    del contacts[name]
+    # Delete using the stored spelling, because dict keys are case-sensitive
+    del contacts[key]
     # Save right away so the deletion survives a restart
     save_contacts(contacts)
-    print(f"Deleted{name}")
+    print(f"Deleted {key}.")
 
 
 if __name__ =="__main__":
