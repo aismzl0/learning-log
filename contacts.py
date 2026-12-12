@@ -51,17 +51,22 @@ def list_contacts(contacts):
 
 def search_contact(contacts):
     # Ask which name to look up and trim accidentalspaces
-    name = input("Search name: ").strip()
+    name = input("Search name: ").strip().lower()
     # An empty search makes no sense, so stop here
     if name == "":
         print("Name cannot be empty.")
         return
-    # get() return None instead of crashing when the name is missing
-    phone = contacts.get(name)
-    if phone is None:
-        print(f"{name} not found.")
-    else:
-        print(f"{name}: {phone}")
+    # Remember whether we have found a match yet
+    found = False
+    # Loop over the stored names (the dictionary's keys)
+    for stored_name in contacts:
+        if name == stored_name.lower():
+            # The key exists for sure, so read its value directly
+            print(f"{stored_name}: {contacts[stored_name]}")
+            found = True
+            break
+    if not found :
+        print(f"{name} not found")
 
 
 def delete_contact(contacts):
